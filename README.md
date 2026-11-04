@@ -160,6 +160,45 @@ Texto alternativo sugerido: *“Flujo completo del verificador de integridad:
 creación de la línea base, modificación externa de un archivo y alerta de
 detección en consola.”*
 
+### Demo reproducible
+
+El repositorio incluye la carpeta `demo/` con una estructura mínima para
+repetir el flujo completo sin tocar archivos del sistema:
+
+```text
+demo/
+├── config/
+│   ├── app.ini
+│   └── database.ini
+└── scripts/
+    └── backup.ps1
+```
+
+Desde la raíz del proyecto:
+
+```powershell
+# 1. Línea base sobre la carpeta de ejemplo (escribir: demo)
+python src/baseline.py
+
+# 2. Estado limpio + primer reporte
+python src/verify.py --target demo --report reportes\verificacion.html
+
+# 3. Alteración externa simulada
+"listen=8080" | Set-Content demo\config\app.ini      # modificado
+"malicioso" | Set-Content demo\scripts\evil.ps1       # nuevo
+Remove-Item demo\config\database.ini                  # eliminado
+
+# 4. Detección + reporte actualizado
+python src/verify.py --target demo --report reportes\verificacion.html
+
+# 5. Abrir el reporte
+Start-Process reportes\verificacion.html
+```
+
+El segundo reporte muestra `app.ini` como modificado (con hash anterior y
+actual), `evil.ps1` como nuevo y `database.ini` como eliminado. Para volver al
+estado inicial, borra `baseline.json`, restaura los archivos y repite el paso 1.
+
 ---
 
 ## Instalación y uso rápido
@@ -270,14 +309,19 @@ file-integrity-verifier/
 │   ├── verify.py     # Comparación contra la línea base
 │   ├── monitor.py    # Monitoreo continuo y alertas
 │   └── report.py     # Exportación a JSON y HTML
-├── baseline.json     # Generado en tiempo de ejecución
+├── demo/             # Carpeta de ejemplo para la demostración
+│   ├── config/
+│   └── scripts/
+├── reportes/         # Reportes generados (no versionado)
+├── docs/             # Recursos de la demo (GIF/capturas)
+├── baseline.json     # Generado en tiempo de ejecución (no versionado)
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-El archivo `baseline.json` no se versiona por defecto; debe protegerse como un
-artefacto de confianza.
+El archivo `baseline.json` y la carpeta `reportes/` no se versionan por
+defecto; la línea base debe protegerse como un artefacto de confianza.
 
 ---
 

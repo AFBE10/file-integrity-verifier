@@ -156,21 +156,21 @@ baseline.json  +  escaneo actual
 >
 > **Formato recomendado:** GIF animado de 15 a 25 segundos.
 > **Resolución:** 1280 × 720 o superior, con texto de terminal legible.
-> **Ubicación sugerida:** `docs/demo.gif`.
+> **Ubicación sugerida:** `assets/demo.gif`.
 > **Secuencia obligatoria:**
 >
 > 1. Creación de la línea base con `baseline.py`.
 > 2. Alteración externa de un archivo (modificar, crear o eliminar).
 > 3. Detección del cambio en consola con la alerta y el reporte detallado.
 >
-> También vale una captura estática (`docs/demo.png`) si no es posible grabar
+> También vale una captura estática (`assets/demo.png`) si no es posible grabar
 > un GIF.
 
-Cuando la demostración esté disponible, guarda el archivo y reemplaza este
-bloque por:
+Cuando tengas el archivo, guardalo como `assets/demo.gif`, borrá este bloque
+reservado y dejá solo la imagen:
 
 ```markdown
-![Demostración del flujo: línea base, alteración y detección](docs/demo.gif)
+![Demostración del flujo: línea base, alteración y detección](assets/demo.gif)
 ```
 
 Texto alternativo sugerido: *“Flujo completo del verificador de integridad:
@@ -353,7 +353,7 @@ file-integrity-verifier/
 │   ├── config/
 │   └── scripts/
 ├── reportes/         # Reportes generados (no versionado)
-├── docs/             # Recursos de la demo (GIF/capturas)
+├── assets/           # Recursos de la demo (GIF/capturas)
 ├── baseline.json     # Generado en tiempo de ejecución (no versionado)
 ├── README.md
 ├── LICENSE

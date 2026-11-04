@@ -8,6 +8,23 @@ alteraciones no autorizadas.
 
 ---
 
+## Inicio rápido
+
+```powershell
+git clone https://github.com/AFBE10/file-integrity-verifier.git
+cd file-integrity-verifier
+python --version            # requiere 3.10 o superior
+
+python src/baseline.py      # escribir: demo
+python src/verify.py --target demo --report reportes\verificacion.html
+Start-Process reportes\verificacion.html
+```
+
+Eso deja un reporte HTML con el estado de la carpeta `demo/`. El resto de la
+guía explica cada paso y cómo vigilar tus propios directorios.
+
+---
+
 ## Características
 
 - Escaneo recursivo de directorios con cálculo SHA-256 por bloques.
@@ -208,14 +225,37 @@ estado inicial, borra `baseline.json`, restaura los archivos y repite el paso 1.
 - Python 3.10 o superior.
 - No requiere paquetes externos.
 
+Comprobar la versión instalada:
+
+```powershell
+python --version
+```
+
+### 0. Obtener el código
+
+```powershell
+git clone https://github.com/AFBE10/file-integrity-verifier.git
+cd file-integrity-verifier
+```
+
+Todos los comandos de esta guía se ejecutan **desde la raíz del proyecto**,
+porque `baseline.json` se busca en el directorio de trabajo.
+
 ### 1. Crear la línea base
 
 ```powershell
 python src/baseline.py
 ```
 
-Introduce el directorio a indexar o pulsa Enter para usar el directorio actual.
+Introduce el directorio a indexar (por ejemplo `demo` o
+`C:\Users\tu_usuario\Documentos`) o pulsa Enter para usar el directorio actual.
 El archivo `baseline.json` se crea en el directorio de trabajo.
+
+> **Evitá indexar la propia carpeta del proyecto.** Si pulsás Enter dentro de
+> `file-integrity-verifier`, la línea base incluirá `.git/` y
+> `src/__pycache__/`, y cualquier operación de Git aparecerá como un cambio.
+> La herramienta no tiene patrones de exclusión: la forma de excluir es indexar
+> una carpeta más específica.
 
 ### 2. Verificar cambios
 
@@ -365,6 +405,51 @@ alerta— de forma comprensible y sin dependencias.
   autorizados.
 - Revisa los archivos marcados como **no verificados**: permisos denegados o
   bloqueos también pueden ser señales de manipulación.
+
+---
+
+## Solución de problemas
+
+### Una línea base por raíz
+
+Cada `baseline.json` describe **un solo directorio**. Si generás una nueva
+línea base, la anterior se sobrescribe. Para vigilar varios directorios a la
+vez, guardá cada línea base con un nombre distinto y usá `--baseline`:
+
+```powershell
+python src/baseline.py          # indexar C:\datos      -> escribir: C:\datos
+Move-Item baseline.json datos-baseline.json
+
+python src/baseline.py          # indexar C:\web        -> escribir: C:\web
+Move-Item baseline.json web-baseline.json
+
+python src/verify.py --baseline datos-baseline.json --target "C:\datos" --report reportes\datos.html
+python src/verify.py --baseline web-baseline.json   --target "C:\web"   --report reportes\web.html
+```
+
+### Errores frecuentes
+
+| Mensaje | Causa | Solución |
+| --- | --- | --- |
+| `[ERROR] No se encontró la línea base: ...baseline.json` | Todavía no se creó, o estás en otra carpeta | `python src/baseline.py` y ejecutar desde la raíz del proyecto |
+| `[ERROR] La ruta no existe: ...` | `--target` apunta a una carpeta inexistente (o usaste una ruta de ejemplo) | Indicar una ruta real o `--target demo` |
+| `[ERROR] La ruta no es un directorio: ...` | `--target` apunta a un archivo | Pasar la carpeta que lo contiene |
+| `[ERROR] Formato de reporte no soportado` | Extensión distinta de `.json`, `.html` o `.htm` | Usar `.html` o `.json`, o forzar `fmt` desde código |
+| `[ERROR] No se pudo generar el reporte: ...` | Permisos o ruta de salida inválida | Elegir otra carpeta o revisar permisos |
+| `[ERROR] No se pudo leer la línea base` | JSON corrupto o editado a mano | Volver a generarla con `baseline.py` |
+| Muchos archivos en **No verificados** | Permisos denegados o archivos bloqueados por otro proceso | Cerrar el archivo o ejecutar la terminal como administrador |
+| El reporte muestra cambios en `.git/...` | Se indexó la carpeta del proyecto completo | Regenerar la línea base sobre una carpeta sin `.git` |
+
+### Comprobar que todo está bien
+
+```powershell
+python -m py_compile src\baseline.py src\verify.py src\monitor.py src\report.py
+python src\verify.py --help
+python src/verify.py --target demo --report reportes\prueba.json
+```
+
+Si el segundo comando muestra un reporte con `sin_cambios` y código de salida
+`0`, la instalación está correcta.
 
 ---
 
